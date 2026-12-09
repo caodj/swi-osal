@@ -158,7 +158,10 @@ static osal_err_t subject_remove_tcb_internal(SWI_TCB_t *pOsalTcb) {
     return OSAL_ERR_INVALID;
   for (int i = 0; i < s_DefaultSubject.mTcbCount; i++) {
     if (s_DefaultSubject.mObservers[i] == pOsalTcb) {
-      for (int j = i; j < s_DefaultSubject.mTcbCount - 1; j++)
+      /* mTcbCount never exceeds MAX_SWI_TCB; the second bound states it for
+         GCC's -Warray-bounds, which fires at -O2 when MAX_SWI_TCB is 1. */
+      for (int j = i; j + 1 < s_DefaultSubject.mTcbCount && j + 1 < MAX_SWI_TCB;
+           j++)
         s_DefaultSubject.mObservers[j] = s_DefaultSubject.mObservers[j + 1];
       s_DefaultSubject.mTcbCount--;
       return OSAL_OK;
