@@ -81,6 +81,7 @@
         if (!(expr)) {                                   \
             __disable_irq();                             \
             for (;;) {                                   \
+                __NOP(); /* keeps -fanalyzer quiet */    \
             }                                            \
         }                                                \
     } while (0)

@@ -91,19 +91,23 @@ static inline void trigger_swi(uint8_t irqNum) {
 static void update_priority_map(SWI_TCB_t *pOsalTcb) {
   uint8_t slotList[MAX_OSAL_SUB_TASK];
   uint8_t count = 0;
-  for (uint8_t i = 0; i < pOsalTcb->_internal.mTaskAllocate; i++) {
-    if (pOsalTcb->_internal.mSubTasks[i] != NULL)
-      slotList[count++] = i;
-  }
-  for (int i = 0; i + 1 < count; i++) {
-    for (int j = 0; j < count - i - 1; j++) {
-      if (pOsalTcb->_internal.mSubTasks[slotList[j]]->_internal.mPriority >
-          pOsalTcb->_internal.mSubTasks[slotList[j + 1]]->_internal.mPriority) {
-        uint8_t temp = slotList[j];
-        slotList[j] = slotList[j + 1];
-        slotList[j + 1] = temp;
-      }
+  /* Insertion sort by priority; equal priorities keep slot order. The bound
+     on MAX_OSAL_SUB_TASK restates mTaskAllocate's invariant for static
+     analyzers: count stays below i + 1, so slotList stays in range. */
+  for (uint8_t i = 0;
+       i < pOsalTcb->_internal.mTaskAllocate && i < MAX_OSAL_SUB_TASK; i++) {
+    const SubTask_t *pTask = pOsalTcb->_internal.mSubTasks[i];
+    if (pTask == NULL)
+      continue;
+    uint8_t pos = count;
+    while (pos > 0 &&
+           pOsalTcb->_internal.mSubTasks[slotList[pos - 1]]->_internal.mPriority >
+               pTask->_internal.mPriority) {
+      slotList[pos] = slotList[pos - 1];
+      pos--;
     }
+    slotList[pos] = i;
+    count++;
   }
   for (int i = 0; i < count; i++)
     pOsalTcb->_internal.mPriorityMap[i] = slotList[i];

@@ -14,6 +14,14 @@ uses [Semantic Versioning](https://semver.org/).
 - The host demo feeds a console task from a simulated UART RX ISR through
   this ring buffer; the demo now builds as C11.
 
+### Fixed
+
+- GCC `-fanalyzer` reported a stack buffer over-read in the priority map
+  rebuild of `osal_run()`; the map is now built by one insertion sort bounded
+  by `MAX_OSAL_SUB_TASK`, with the same order (priority, then slot).
+- GCC `-fanalyzer` reported the default assertion of the CMSIS port as an
+  infinite loop; its spin now executes `__NOP()`.
+
 ## [0.1.0] - 2026-12-09
 
 First public release, extracted from an in-house firmware project.
