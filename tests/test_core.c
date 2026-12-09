@@ -306,6 +306,28 @@ static void test_subject_capacity(void) {
         CHECK_EQ(osal_deinit(&tcbs[i]), OSAL_OK);
     }
 }
+
+#if MAX_SWI_TCB >= 3
+static void test_subject_remove_keeps_later_observers(void) {
+    CHECK_EQ(osal_subject_init(), OSAL_OK);
+    for (unsigned i = 0; i < 3; i++) {
+        CHECK_EQ(osal_init(&g_tcb[i], 0xFF), OSAL_OK);
+        make_task(&g_task[i], &g_tcb[i], 0, EVT_A, rec_handler);
+        CHECK_EQ(osal_subject_add_tcb(&g_tcb[i]), OSAL_OK);
+    }
+
+    /* Remove the first observer, then make it able to receive again without
+       registering it: an entry left in the subject would deliver to it. */
+    CHECK_EQ(osal_deinit(&g_tcb[0]), OSAL_OK);
+    CHECK_EQ(osal_init(&g_tcb[0], 0xFF), OSAL_OK);
+    make_task(&g_task[0], &g_tcb[0], 0, EVT_A, rec_handler);
+
+    CHECK_EQ(osal_publish_evt(EVT_A), OSAL_OK);
+    CHECK_EQ(osal_task_evt_get(&g_tcb[0], 0), 0U);
+    CHECK_EQ(osal_task_evt_get(&g_tcb[1], 0), EVT_A);
+    CHECK_EQ(osal_task_evt_get(&g_tcb[2], 0), EVT_A);
+}
+#endif
 #endif
 
 //==================== Statistics ====================
@@ -360,6 +382,9 @@ const test_case_t g_core_tests[] = {
 #if OSAL_SUBSCRIBE_ENABLE
     TEST(test_broadcast_delivers_matching_bits),
     TEST(test_subject_capacity),
+#if MAX_SWI_TCB >= 3
+    TEST(test_subject_remove_keeps_later_observers),
+#endif
 #endif
 #if OSAL_STATISTIC_ENABLE
     TEST(test_statistics),
