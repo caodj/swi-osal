@@ -14,6 +14,12 @@ uses [Semantic Versioning](https://semver.org/).
 - The host demo feeds a console task from a simulated UART RX ISR through
   this ring buffer; the demo now builds as C11.
 
+### Changed
+
+- The Cortex-M cross-compile check builds `osal.c` twice per configuration,
+  under `-Og -fanalyzer` and at `-O2`, and adds a minimal-capacity
+  configuration (`MAX_OSAL_SUB_TASK=1`, `MAX_SWI_TCB=1`).
+
 ### Fixed
 
 - GCC `-fanalyzer` reported a stack buffer over-read in the priority map

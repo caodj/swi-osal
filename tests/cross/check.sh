@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Cross-compile osal.c with arm-none-eabi-gcc for several Cortex-M cores and
-# configurations, and the Cortex-M example once per core, using the example's
+# configurations, each once under the static analyzer (-Og -fanalyzer) and
+# once optimized (-O2, which enables -Warray-bounds and similar flow-based
+# warnings), and the Cortex-M example once per core, using the example's
 # osal_port_user.h (generic CMSIS port) and a minimal device header. Also
 # compile the example ring buffer (C11) once per core and check that its
 # atomics need no libatomic call.
@@ -36,6 +38,12 @@ configs=(
   "-DOSAL_ASSERT_ENABLE=0"
   "-DOSAL_SUBSCRIBE_ENABLE=0 -DOSAL_TIMER_ENABLE=0"
   "-DOSAL_STATISTIC_ENABLE=1"
+  "-DMAX_OSAL_SUB_TASK=1 -DMAX_SWI_TCB=1"
+)
+# optimization and analysis passes for osal.c
+passes=(
+  "-Og -fanalyzer"
+  "-O2"
 )
 
 fail=0
@@ -55,13 +63,15 @@ for entry in "${cores[@]}"; do
     if [[ $cfg == *STATISTIC_ENABLE=1* && $dwt == 0 ]]; then
       continue
     fi
-    count=$((count + 1))
-    # shellcheck disable=SC2086
-    if ! "$cc" -mthumb $cpu -std=c99 $warn $cfg "${inc[@]}" \
-        -c "$root/osal.c" -o /dev/null; then
-      echo "FAIL: $header $cfg"
-      fail=1
-    fi
+    for pass in "${passes[@]}"; do
+      count=$((count + 1))
+      # shellcheck disable=SC2086
+      if ! "$cc" -mthumb $cpu -std=c99 $pass $warn $cfg "${inc[@]}" \
+          -c "$root/osal.c" -o /dev/null; then
+        echo "FAIL: $header $pass $cfg"
+        fail=1
+      fi
+    done
   done
   count=$((count + 1))
   # shellcheck disable=SC2086
