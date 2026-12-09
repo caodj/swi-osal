@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Example ring buffer `examples/common/cbuf_cm.h`: header-only SPSC lock-free
+  queue (C11 atomics) for the task-owned mailbox pattern, with host tests and
+  a per-core cross-compile check. The OSAL core stays C99.
+- The host demo feeds a console task from a simulated UART RX ISR through
+  this ring buffer; the demo now builds as C11.
+
 ## [0.1.0] - 2026-12-09
 
 First public release, extracted from an in-house firmware project.
@@ -26,4 +36,5 @@ First public release, extracted from an in-house firmware project.
 - Removed the unused `mTaskStatus` field from `SubTask_t`.
 - Statistics output uses portable `printf` formats.
 
+[Unreleased]: https://github.com/caodj/swi-osal/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/caodj/swi-osal/releases/tag/v0.1.0

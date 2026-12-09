@@ -182,6 +182,8 @@ including the calling context.
   broadcast and timer events must not give one bit two meanings.
 - OSAL has no message queue. A task that needs data owns a ring buffer or
   mailbox; producers fill it and post an event.
+  [examples/common/cbuf_cm.h](examples/common/cbuf_cm.h) is one such ring
+  buffer.
 - Create TCBs, sub-tasks, subscriptions, the timer host and timers during
   initialization, then freeze them. There is no API to delete a single
   sub-task; `osal_deinit()` clears a whole TCB.
@@ -196,8 +198,9 @@ including the calling context.
 
 | Example | Shows |
 | --- | --- |
-| [examples/host](examples/host/main.c) | A simulated MCU on the desktop: SWI TCB, main-loop TCB, timer host, broadcast. Built and run by `ctest`. |
+| [examples/host](examples/host/main.c) | A simulated MCU on the desktop: SWI TCB, main-loop TCB, timer host, broadcast, a UART RX ISR feeding a task-owned ring buffer. Built and run by `ctest`. |
 | [examples/cortex-m](examples/cortex-m/main.c) | The same layout on real hardware: SysTick tick, a spare IRQ as the SWI, `__WFI()` in the main loop. |
+| [examples/common/cbuf_cm.h](examples/common/cbuf_cm.h) | A header-only single-producer / single-consumer lock-free ring buffer for the task-owned mailbox pattern. Needs C11 `<stdatomic.h>`; the OSAL core stays C99. Tested by `ctest` and cross-compiled by the Cortex-M check. |
 
 ## Building the tests
 

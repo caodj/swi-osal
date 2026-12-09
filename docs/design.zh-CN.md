@@ -295,6 +295,8 @@ static int uart_task_handler(void *me, uint8_t idx)
 
 单生产者、单消费者可以用无锁 ring buffer；多生产者或 ISR 与任务混合写入时，由调用者在 push 侧加短临界区。
 
+[examples/common/cbuf_cm.h](../examples/common/cbuf_cm.h) 是一个可直接使用的 SPSC 无锁 ring buffer（仅头文件，需要 C11 `<stdatomic.h>`，不属于 OSAL 核心）。[examples/host](../examples/host/main.c) 中的模拟 UART RX 中断用它向 console 任务投递字节：多次 `osal_task_send_evt()` 合并为一个事件位，任务一次运行把队列读空。
+
 ## 9. 软定时器
 
 软定时器受 `OSAL_TIMER_ENABLE` 控制，使用差分链表实现：每个节点的 `mDelta` 表示它在前一个节点到期之后还要等待的 tick 数。所有 `OsalTimer_t` 由调用者持有。
