@@ -210,8 +210,9 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-The Cortex-M cross-compile check needs `arm-none-eabi-gcc` and the CMSIS 6
-core headers:
+The Cortex-M cross-compile check builds `osal.c` for six cores and several
+configurations, each under GCC's static analyzer (`-Og -fanalyzer`) and at
+`-O2`. It needs `arm-none-eabi-gcc` and the CMSIS 6 core headers:
 
 ```bash
 git clone --depth 1 --branch v6.4.0 https://github.com/ARM-software/CMSIS_6

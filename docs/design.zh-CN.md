@@ -445,5 +445,5 @@ void osal_task_reset_stats(SubTask_t *pTask);
 ## 14. 测试
 
 - 主机单元测试（[`tests/`](../tests)）：用变量模拟 PRIMASK 与 SWI pend，覆盖调度顺序、事件、广播、定时器差分链表、service 延迟补偿、分批 service、deinit 清理和统计。CMake 以 5 种配置各构建一次（默认、关断言、开统计、关订阅与定时器、最小容量），由 `ctest` 运行，CI 下启用 ASan 与 UBSan。
-- 交叉编译检查（[`tests/cross/check.sh`](../tests/cross/check.sh)）：用 `arm-none-eabi-gcc` 和 CMSIS 6 核心头文件，为 M0+/M3/M4/M7/M33/M55 编译 `osal.c` 的 4 种配置（M0+ 跳过统计）和 Cortex-M 示例。
+- 交叉编译检查（[`tests/cross/check.sh`](../tests/cross/check.sh)）：用 `arm-none-eabi-gcc` 和 CMSIS 6 核心头文件，为 M0+/M3/M4/M7/M33/M55 编译 `osal.c` 的 5 种配置（含 `MAX_OSAL_SUB_TASK=1`、`MAX_SWI_TCB=1` 的最小容量；M0+ 跳过统计），每种配置各编两遍：`-Og -fanalyzer` 做静态分析，`-O2` 触发 `-Warray-bounds` 等依赖优化的警告；另编 Cortex-M 示例。
 - 断言触发后的停机或复位、SWI 实际抢占关系等硬件行为不在主机测试范围内，需要在目标板上验证。
