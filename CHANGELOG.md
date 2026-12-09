@@ -21,6 +21,8 @@ uses [Semantic Versioning](https://semver.org/).
   by `MAX_OSAL_SUB_TASK`, with the same order (priority, then slot).
 - GCC `-fanalyzer` reported the default assertion of the CMSIS port as an
   infinite loop; its spin now executes `__NOP()`.
+- GCC `-Warray-bounds` fired in `osal_deinit()`'s observer removal at `-O2`
+  with `MAX_SWI_TCB=1`; the shift loop is now also bounded by `MAX_SWI_TCB`.
 
 ## [0.1.0] - 2026-12-09
 
